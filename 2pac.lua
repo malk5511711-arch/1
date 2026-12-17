@@ -239,9 +239,7 @@ local function updateOverheadBubble(plr, text, isPrivate)
 			local timerId = (bubbleTimers[plr.UserId] or 0) + 1
 			bubbleTimers[plr.UserId] = timerId
 			task.delay(5.5, function()
-				if bubbleTimers[plr.UserId] == timerId and bb then
-					bb.Enabled = false
-				end
+				if bubbleTimers[plr.UserId] == timerId and bb then bb.Enabled = false end
 			end)
 		end
 	end
@@ -351,9 +349,7 @@ local function showCenterAnnouncement(senderLabel, roleType, msgText)
 	bodyTxt.ZIndex = 36
 
 	task.delay(7, function()
-		if announceTimer == currentId and annFrame and annFrame.Parent then
-			annFrame:Destroy()
-		end
+		if announceTimer == currentId and annFrame and annFrame.Parent then annFrame:Destroy() end
 	end)
 end
 
@@ -367,9 +363,7 @@ local function makeDraggable(dragHandle, targetFrame)
 			dragStart = input.Position
 			startPos = targetFrame.Position
 			input.Changed:Connect(function()
-				if input.UserInputState == Enum.UserInputState.End then
-					dragging = false
-				end
+				if input.UserInputState == Enum.UserInputState.End then dragging = false end
 			end)
 		end
 	end)
@@ -868,7 +862,6 @@ tabChatsBtn.MouseButton1Click:Connect(function() currentMwTab = "CHATS" renderMe
 tabServerBtn.MouseButton1Click:Connect(function() currentMwTab = "SERVER" renderMessagesWindowList() end)
 tabOnlineBtn.MouseButton1Click:Connect(function() currentMwTab = "ONLINE" renderMessagesWindowList() end)
 searchBox:GetPropertyChangedSignal("Text"):Connect(function() renderMessagesWindowList() end)
-
 local profileWin = Instance.new("Frame", gui)
 profileWin.Size = UDim2.new(0, 275, 0, 255)
 profileWin.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1025,7 +1018,189 @@ ucBio.ZIndex = 25
 Instance.new("UICorner", ucBio).CornerRadius = UDim.new(0, 8)
 
 local ucDmBtn = Instance.new("TextButton", userCardWin)
-ucDmBtn.Si
+ucDmBtn.Size = UDim2.new(1, -24, 0, 30)
+ucDmBtn.Position = UDim2.new(0, 12, 0, 148)
+ucDmBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 216)
+ucDmBtn.Text = "📩 مراسلة خاصة"
+ucDmBtn.TextColor3 = Color3.new(1, 1, 1)
+ucDmBtn.Font = Enum.Font.GothamBold
+ucDmBtn.TextSize = 12
+ucDmBtn.ZIndex = 25
+Instance.new("UICorner", ucDmBtn).CornerRadius = UDim.new(0, 8)
+
+local selectedCardUser = nil
+local function openUserProfileCard(uid, uName, dName, avId)
+	selectedCardUser = { userId = tostring(uid), name = tostring(uName), displayName = tostring(dName) }
+	ucName.Text = tostring(dName)
+	local prof = allUsersProfiles[tostring(uid)]
+	ucBio.Text = (prof and prof.bio and prof.bio ~= "") and prof.bio or "لا توجد نبذة"
+	local finalAv = (avId and tostring(avId) ~= "") and avId or (prof and prof.avatarId)
+	ucAvatar.Image = (finalAv and tostring(finalAv) ~= "") and ("rbxthumb://type=Asset&id=" .. tostring(finalAv) .. "&w=150&h=150") or ("rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=150&h=150")
+	userCardWin.Visible = true
+end
+ucDmBtn.MouseButton1Click:Connect(function()
+	if selectedCardUser then
+		dmTargetUser = selectedCardUser
+		recentDMs[selectedCardUser.userId] = selectedCardUser
+		setRoomBadge("PRIVATE_DM", "🔒 " .. selectedCardUser.displayName, Color3.fromRGB(255, 209, 102))
+		userCardWin.Visible = false
+	end
+end)
+
+local aboutWin = Instance.new("Frame", gui)
+aboutWin.Size = UDim2.new(0, 330, 0, 360)
+aboutWin.AnchorPoint = Vector2.new(0.5, 0.5)
+aboutWin.Position = UDim2.new(0.5, 0, 0.5, 0)
+aboutWin.BackgroundColor3 = Color3.fromRGB(16, 17, 24)
+aboutWin.Visible = false
+aboutWin.ZIndex = 26
+Instance.new("UICorner", aboutWin).CornerRadius = UDim.new(0, 14)
+local abStroke = Instance.new("UIStroke", aboutWin)
+abStroke.Thickness = 2
+abStroke.Color = Color3.fromRGB(160, 100, 255)
+local abGrad = Instance.new("UIGradient", abStroke)
+abGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 195, 70)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(160, 90, 240)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 195, 70))
+})
+makeDraggable(aboutWin, aboutWin)
+
+local abHeader = Instance.new("TextLabel", aboutWin)
+abHeader.Size = UDim2.new(1, -40, 0, 26)
+abHeader.Position = UDim2.new(0, 14, 0, 6)
+abHeader.BackgroundTransparency = 1
+abHeader.Text = "عنا"
+abHeader.TextColor3 = Color3.fromRGB(220, 225, 235)
+abHeader.Font = Enum.Font.GothamBold
+abHeader.TextSize = 13
+abHeader.TextXAlignment = Enum.TextXAlignment.Left
+abHeader.ZIndex = 27
+
+local abClose = Instance.new("TextButton", aboutWin)
+abClose.Size = UDim2.new(0, 24, 0, 24)
+abClose.Position = UDim2.new(1, -30, 0, 6)
+abClose.BackgroundTransparency = 1
+abClose.Text = "✕"
+abClose.TextColor3 = Color3.fromRGB(255, 107, 107)
+abClose.Font = Enum.Font.GothamBold
+abClose.TextSize = 14
+abClose.ZIndex = 27
+abClose.MouseButton1Click:Connect(function() aboutWin.Visible = false end)
+
+local secDevsLbl = Instance.new("TextLabel", aboutWin)
+secDevsLbl.Size = UDim2.new(1, -24, 0, 22)
+secDevsLbl.Position = UDim2.new(0, 12, 0, 32)
+secDevsLbl.BackgroundTransparency = 1
+secDevsLbl.Text = "المطورين"
+secDevsLbl.TextColor3 = Color3.fromRGB(255, 215, 0)
+secDevsLbl.Font = Enum.Font.GothamBold
+secDevsLbl.TextSize = 14
+secDevsLbl.ZIndex = 27
+
+local function makeDevCard(yPos, username)
+	local card = Instance.new("Frame", aboutWin)
+	card.Size = UDim2.new(1, -28, 0, 64)
+	card.Position = UDim2.new(0, 14, 0, yPos)
+	card.BackgroundColor3 = Color3.fromRGB(22, 24, 34)
+	card.ZIndex = 27
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
+	Instance.new("UIStroke", card).Color = Color3.fromRGB(70, 75, 95)
+
+	local av = Instance.new("ImageLabel", card)
+	av.Size = UDim2.new(0, 48, 0, 48)
+	av.Position = UDim2.new(1, -58, 0.5, -24)
+	av.BackgroundColor3 = Color3.fromRGB(15, 16, 22)
+	av.Image = "rbxthumb://type=AvatarHeadShot&id=1&w=150&h=150"
+	av.ZIndex = 28
+	Instance.new("UICorner", av).CornerRadius = UDim.new(1, 0)
+	task.spawn(function()
+		local ok, uid = pcall(function() return Players:GetUserIdFromNameAsync(username) end)
+		if ok and uid then av.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=150&h=150" end
+	end)
+
+	local rLbl = Instance.new("TextLabel", card)
+	rLbl.Size = UDim2.new(1, -74, 0, 22)
+	rLbl.Position = UDim2.new(0, 10, 0, 10)
+	rLbl.BackgroundTransparency = 1
+	rLbl.Text = "المطور"
+	rLbl.TextColor3 = Color3.new(1, 1, 1)
+	rLbl.Font = Enum.Font.GothamBold
+	rLbl.TextSize = 14
+	rLbl.TextXAlignment = Enum.TextXAlignment.Right
+	rLbl.ZIndex = 28
+
+	local uLbl = Instance.new("TextLabel", card)
+	uLbl.Size = UDim2.new(1, -74, 0, 18)
+	uLbl.Position = UDim2.new(0, 10, 0, 34)
+	uLbl.BackgroundTransparency = 1
+	uLbl.Text = "@" .. username
+	uLbl.TextColor3 = Color3.fromRGB(170, 175, 190)
+	uLbl.Font = Enum.Font.Gotham
+	uLbl.TextSize = 12
+	uLbl.TextXAlignment = Enum.TextXAlignment.Right
+	uLbl.ZIndex = 28
+end
+makeDevCard(60, "malk_55117")
+makeDevCard(132, "IV_SEE")
+
+local secTikLbl = Instance.new("TextLabel", aboutWin)
+secTikLbl.Size = UDim2.new(1, -24, 0, 22)
+secTikLbl.Position = UDim2.new(0, 12, 0, 204)
+secTikLbl.BackgroundTransparency = 1
+secTikLbl.Text = "حسابات التيك توك"
+secTikLbl.TextColor3 = Color3.fromRGB(255, 215, 0)
+secTikLbl.Font = Enum.Font.GothamBold
+secTikLbl.TextSize = 14
+secTikLbl.ZIndex = 27
+
+local function makeTiktokRow(yPos, tikUser)
+	local box = Instance.new("Frame", aboutWin)
+	box.Size = UDim2.new(1, -28, 0, 42)
+	box.Position = UDim2.new(0, 14, 0, yPos)
+	box.BackgroundColor3 = Color3.fromRGB(24, 28, 42)
+	box.ZIndex = 27
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 10)
+	Instance.new("UIStroke", box).Color = Color3.fromRGB(100, 210, 255)
+
+	local tLbl = Instance.new("TextLabel", box)
+	tLbl.Size = UDim2.new(1, -105, 1, 0)
+	tLbl.Position = UDim2.new(0, 12, 0, 0)
+	tLbl.BackgroundTransparency = 1
+	tLbl.Text = "🎵 " .. tikUser
+	tLbl.TextColor3 = Color3.new(1, 1, 1)
+	tLbl.Font = Enum.Font.GothamBold
+	tLbl.TextSize = 13
+	tLbl.TextXAlignment = Enum.TextXAlignment.Left
+	tLbl.ZIndex = 28
+
+	local copyBtn = Instance.new("TextButton", box)
+	copyBtn.Size = UDim2.new(0, 82, 0, 28)
+	copyBtn.Position = UDim2.new(1, -90, 0.5, -14)
+	copyBtn.BackgroundColor3 = Color3.new(1, 1, 1)
+	copyBtn.Text = "نسخ اليوزر"
+	copyBtn.TextColor3 = Color3.fromRGB(18, 20, 28)
+	copyBtn.Font = Enum.Font.GothamBold
+	copyBtn.TextSize = 11.5
+	copyBtn.ZIndex = 28
+	Instance.new("UICorner", copyBtn).CornerRadius = UDim.new(0, 7)
+	copyBtn.MouseButton1Click:Connect(function()
+		if setclipboard then pcall(function() setclipboard(tikUser) end) end
+		showNiceToast("📋 تم نسخ اليوزر: " .. tikUser, Color3.fromRGB(6, 214, 160))
+	end)
+end
+makeTiktokRow(232, "sandiha.1021")
+makeTiktokRow(282, "ll_kurdi_ll")
+
+local footerRights = Instance.new("TextLabel", aboutWin)
+footerRights.Size = UDim2.new(1, 0, 0, 20)
+footerRights.Position = UDim2.new(0, 0, 1, -24)
+footerRights.BackgroundTransparency = 1
+footerRights.Text = "الحقوق © 2pac chat"
+footerRights.TextColor3 = Color3.fromRGB(255, 215, 0)
+footerRights.Font = Enum.Font.GothamBold
+footerRights.TextSize = 11.5
+footerRights.ZIndex = 27
 local logsWin = Instance.new("Frame", gui)
 logsWin.Size = UDim2.new(0, 350, 0, 290)
 logsWin.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -2298,7 +2473,38 @@ local function playSharedSong(songId, titleStr)
 	mySound.SoundId = "rbxassetid://" .. cleanId
 	mySound.PlaybackSpeed = activeMyPitch
 	mySound:Play()
-	nowPlayingLbl.Text 
+	nowPlayingLbl.Text = "🎵 " .. activeSongTitle
+	playPauseBtn.Text = "إيقاف مؤقت"
+	syncMyExtrasToFirebase(activeMySongId, activeMyPitch)
+	showNiceToast("🎵 تم تشغيل: " .. activeSongTitle .. " (يسمعها الجميع!)", Color3.fromRGB(0, 210, 180))
+end
+
+playPauseBtn.MouseButton1Click:Connect(function()
+	if mySound.IsPlaying then
+		mySound:Pause()
+		playPauseBtn.Text = "شغّل"
+	elseif activeMySongId ~= "" then
+		mySound:Resume()
+		playPauseBtn.Text = "إيقاف مؤقت"
+	end
+end)
+back10Btn.MouseButton1Click:Connect(function() mySound.TimePosition = math.max(0, mySound.TimePosition - 10) end)
+fwd10Btn.MouseButton1Click:Connect(function() mySound.TimePosition = mySound.TimePosition + 10 end)
+stopSongBtn.MouseButton1Click:Connect(function()
+	mySound:Stop()
+	activeMySongId = ""
+	nowPlayingLbl.Text = "🎵 ماكو شي شغّال"
+	playPauseBtn.Text = "شغّل"
+	syncMyExtrasToFirebase("", activeMyPitch)
+end)
+volDownBtn.MouseButton1Click:Connect(function()
+	mySound.Volume = math.max(0.1, mySound.Volume - 0.15)
+	showNiceToast("🔉 الصوت: " .. tostring(math.floor(mySound.Volume * 100)) .. "%", Color3.fromRGB(100, 210, 255))
+end)
+volUpBtn.MouseButton1Click:Connect(function()
+	mySound.Volume = math.min(2, mySound.Volume + 0.15)
+	showNiceToast("🔊 الصوت: " .. tostring(math.floor(mySound.Volume * 100)) .. "%", Color3.fromRGB(100, 210, 255))
+end)
 local function renderSavedLibrary()
 	for _, c in ipairs(libPage:GetChildren()) do
 		if c:IsA("Frame") then c:Destroy() end
@@ -2778,4 +2984,79 @@ task.spawn(function()
 	while gui and gui.Parent do
 		task.wait(2.5)
 		local now = os.time()
-		local usersData = fastGetJson(DB
+		local usersData = fastGetJson(DB_URL .. "/servers/" .. serverChannel .. "/users.json?auth=" .. idToken)
+		if type(usersData) == "table" then
+			local freshUsers, onlineCount = {}, 0
+			for uid, uInfo in pairs(usersData) do
+				if type(uInfo) == "table" and uInfo.lastSeen and (now - uInfo.lastSeen) < 30 then
+					freshUsers[uid] = true
+					onlineCount = onlineCount + 1
+					if not announcedJoins[uid] and uid ~= tostring(player.UserId) then
+						announcedJoins[uid] = true
+						addMessageToUI("2pac chat", "🟢 انضم " .. (uInfo.displayName or uInfo.name) .. " إلى الشات", "#06d6a0")
+					end
+				end
+			end
+			activeUsersCache = freshUsers
+			title.Text = "● 2pac (" .. tostring(math.max(1, onlineCount)) .. ")"
+		end
+
+		local glbUsers = fastGetJson(DB_URL .. "/global_users.json?auth=" .. idToken)
+		if type(glbUsers) == "table" then
+			local freshGlobal = {}
+			for uid, uInfo in pairs(glbUsers) do
+				if type(uInfo) == "table" and uInfo.lastSeen and (now - uInfo.lastSeen) < 35 then
+					freshGlobal[uid] = uInfo
+					allUsersProfiles[uid] = { bio = uInfo.bio, avatarId = uInfo.avatarId }
+				end
+			end
+			globalUsersCache = freshGlobal
+		end
+
+		local extrasData = fastGetJson(DB_URL .. "/servers/" .. serverChannel .. "/extras.json?auth=" .. idToken)
+		if type(extrasData) == "table" then
+			for uidStr, info in pairs(extrasData) do
+				if uidStr ~= tostring(player.UserId) and type(info) == "table" and info.time and (now - info.time) < 180 then
+					local targetPlr = Players:GetPlayerByUserId(tonumber(uidStr))
+					if targetPlr and targetPlr.Character then
+						local desiredAura = tostring(info.aura or "NONE")
+						if appliedAurasCache[uidStr] ~= desiredAura then
+							appliedAurasCache[uidStr] = desiredAura
+							applyPlayerAuraVisual(targetPlr, desiredAura)
+						end
+						local desiredSong = tostring(info.songId or "")
+						local hrp = targetPlr.Character:FindFirstChild("HumanoidRootPart")
+						if hearOthersMusic and desiredSong ~= "" and not mutedMusicUsers[uidStr] and hrp then
+							local snd = othersSoundsCache[uidStr]
+							if not snd or not snd.Parent then
+								snd = Instance.new("Sound", hrp)
+								snd.Name = "2PAC_SHARED_SONG"
+								snd.Looped = true
+								snd.RollOffMinDistance = 10
+								snd.RollOffMaxDistance = 75
+								othersSoundsCache[uidStr] = snd
+							end
+							snd.RollOffMode = proximity3DEnabled and Enum.RollOffMode.InverseTapered or Enum.RollOffMode.Linear
+							snd.MaxDistance = proximity3DEnabled and 80 or 10000
+							local fullId = "rbxassetid://" .. desiredSong
+							if snd.SoundId ~= fullId then
+								snd.SoundId = fullId
+								snd:Play()
+							end
+							snd.PlaybackSpeed = tonumber(info.pitch) or 1
+						else
+							if othersSoundsCache[uidStr] then
+								othersSoundsCache[uidStr]:Destroy()
+								othersSoundsCache[uidStr] = nil
+							end
+						end
+					end
+				end
+			end
+		end
+
+		task.wait(0.4)
+		processMsgs(fastGetJson(DB_URL .. "/servers/" .. serverChannel .. "/messages.json?orderBy=%22$key%22&limitToLast=15&auth=" .. idToken), false)
+		processMsgs(fastGetJson(DB_URL .. "/servers/GLOBAL_STREAM_CHANNEL/messages.json?orderBy=%22$key%22&limitToLast=15&auth=" .. idToken), true)
+	end
+end)
